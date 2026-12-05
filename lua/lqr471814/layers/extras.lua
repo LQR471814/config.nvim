@@ -28,4 +28,6 @@ return {
 	require("lqr471814.plugins.aw-watcher"),
 	-- support .fountain files
 	{ "kblin/vim-fountain", ft = "fountain" },
+	-- profiling
+	require("lqr471814.plugins.profile"),
 }
