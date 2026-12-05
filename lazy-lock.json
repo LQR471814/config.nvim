@@ -28,6 +28,7 @@
   "log-highlight.nvim": { "branch": "main", "commit": "b2e00cfd41ca94338265a595f3f3f423d9f9322e" },
   "ltex-utils.nvim": { "branch": "main", "commit": "1fb63849de1efa378a1042e1ef8934c6830b7cc3" },
   "markdown-table-mode.nvim": { "branch": "main", "commit": "0b768b58ec45afb7cb091175e837b7f5461663af" },
+  "mdmath.nvim": { "branch": "main", "commit": "a1788b96a27d0e5b3f6cbe8ae848c1c79e2c36e5" },
   "mini.icons": { "branch": "main", "commit": "fc90b3925a2a68282be06e28cfe0cbb366c75dad" },
   "mini.surround": { "branch": "main", "commit": "c17f9e2b2d685376b8ae7bb2cd8bb51dc7cd6d98" },
   "multicursor.nvim": { "branch": "1.0", "commit": "c574bfc1f7e63dfea3e64b8453c9f7c660127238" },
