@@ -31,6 +31,7 @@ local function in_mathzone()
 		end
 		i = i + 1
 	end
+	print(res)
 
 	-- disable bullets.nvim in mathzone
 	if res and vim.bo.filetype == "markdown" then

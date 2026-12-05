@@ -3,7 +3,7 @@ local t = ls.text_node
 local latex_snippet = require("lqr471814.lib").latex_snippet
 
 local function s(opts, body)
-    opts.in_tex_and_inside_mathzone = true
+    opts.in_mathzone = true
     return latex_snippet(opts, body)
 end
 
