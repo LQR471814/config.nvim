@@ -5,7 +5,7 @@ return {
 	-- language server
 	require("lqr471814.plugins.lsp"),
 	-- markdown editing
-	require("lqr471814.plugins.markdown"),
+	require("lqr471814.plugins.markdown").plugins,
 	-- latex support
 	require("lqr471814.plugins.latex"),
 	-- treesitter walker
@@ -22,6 +22,10 @@ return {
 	require("lqr471814.plugins.lean"),
 	-- neovim dev env
 	require("lqr471814.plugins.lazydev"),
+	-- darkman (requires golang and linux desktop)
+	require("lqr471814.plugins.darkman"),
+	-- activitywatch
+	require("lqr471814.plugins.aw-watcher"),
 	-- support .fountain files
 	{ "kblin/vim-fountain", ft = "fountain" },
 }

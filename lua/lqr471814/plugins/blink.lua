@@ -13,27 +13,16 @@ return {
         version = "1.*",
         dependencies = {
             "L3MON4D3/LuaSnip",
-            "windwp/nvim-autopairs",
             "Gelio/cmp-natdat",
         },
         event = "VeryLazy",
+        --- @type blink.cmp.Config
         opts = {
             keymap = {
                 preset = "none",
 
                 ["<C-space>"] = {
-                    function(cmp)
-                        cmp.show({
-                            providers = {
-                                "natdat",
-                                "lazydev",
-                                "lsp",
-                                "path",
-                                "snippets",
-                                "buffer"
-                            }
-                        })
-                    end,
+                    "show",
                     "show_documentation",
                     "hide_documentation"
                 },
@@ -52,8 +41,52 @@ return {
                 preset = "luasnip"
             },
             sources = {
-                default = { "natdat", "lazydev", "lsp", "path" },
+                default = { "natdat", "lazydev", "lsp", "path", "snippets" },
                 providers = {
+                    markdown_lsp = {
+                        name = "LSP",
+                        module = "blink.cmp.sources.lsp",
+
+                        transform_items = function(ctx, items)
+                            for _, item in ipairs(items) do
+                                if item.client_name == "marksman" then
+                                    if item.insertText then
+                                        item.insertText = item.insertText:gsub(" ", "%%20")
+                                    end
+
+                                    if item.textEdit and item.textEdit.newText then
+                                        item.textEdit.newText =
+                                            item.textEdit.newText:gsub(" ", "%%20")
+                                    end
+
+                                    if item.textEditText then
+                                        item.textEditText = item.textEditText:gsub(" ", "%%20")
+                                    end
+                                end
+                            end
+
+                            return items
+                        end,
+                    },
+                    markdown_path = {
+                        name = "Path",
+                        module = "blink.cmp.sources.path",
+
+                        transform_items = function(_, items)
+                            for _, item in ipairs(items) do
+                                if item.insertText then
+                                    item.insertText = item.insertText:gsub(" ", "%%20")
+                                end
+
+                                if item.textEdit and item.textEdit.newText then
+                                    item.textEdit.newText =
+                                        item.textEdit.newText:gsub(" ", "%%20")
+                                end
+                            end
+
+                            return items
+                        end,
+                    },
                     lazydev = {
                         name = "LazyDev",
                         module = "lazydev.integrations.blink",
@@ -64,6 +97,9 @@ return {
                         module = "blink.compat.source",
                     },
                 },
+                per_filetype = {
+                    markdown = { "natdat", "markdown_lsp", "markdown_path", "snippets" },
+                }
             },
         },
     },

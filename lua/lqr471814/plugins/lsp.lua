@@ -12,6 +12,110 @@ return {
             vim.lsp.log.set_level("off")
 
             local lspconfig = require("lspconfig")
+
+            ---@enum JSLsp
+            local js_lsp = {
+                vtsls = "vtsls",
+                deno = "deno"
+            }
+
+            ---@class JSLspChoice
+            ---@field lsp JSLsp
+            ---@field priority integer
+
+            ---@type table<string, JSLspChoice>
+            local js_root_markers = {
+                ["deno.json"] = {
+                    lsp = "deno",
+                    priority = 2,
+                },
+                ["package.json"] = {
+                    lsp = "vtsls",
+                    priority = 3,
+                },
+                ["jsconfig.json"] = {
+                    lsp = "vtsls",
+                    priority = 1,
+                },
+                ["tsconfig.json"] = {
+                    lsp = "vtsls",
+                    priority = 1,
+                }
+            }
+
+            ---@return string, JSLsp
+            local function resolve_js_root(bufnr)
+                local path = vim.api.nvim_buf_get_name(bufnr)
+
+                -- we first take the set of paths that are the most specific
+
+                ---@class PathEntry
+                ---@field path string
+                ---@field segment_count integer
+                ---@field choice JSLspChoice
+
+                ---@type PathEntry[]
+                local resolved = {}
+                for pattern, choice in pairs(js_root_markers) do
+                    local resolved_path = lspconfig.util.root_pattern(pattern)(path)
+                    if not resolved_path then
+                        goto continue
+                    end
+                    table.insert(resolved, {
+                        path = resolved_path,
+                        segment_count = #vim.split(resolved_path, "/", { trimempty = true }),
+                        choice = choice
+                    })
+                    ::continue::
+                end
+                table.sort(resolved, function(a, b)
+                    return a.segment_count < b.segment_count
+                end)
+
+                -- if nothing was resolved
+
+                if #resolved == 0 then
+                    return vim.fn.getcwd(), "vtsls"
+                end
+
+                -- we take the highest priority LSP from the set of most specific
+
+                ---@type PathEntry[]
+                local most_specific = {}
+                for _, entry in ipairs(resolved) do
+                    if #most_specific <= 0 then
+                        table.insert(most_specific, entry)
+                        goto continue
+                    end
+                    local prev = most_specific[#most_specific]
+                    if prev.segment_count == entry.segment_count then
+                        table.insert(most_specific, entry)
+                    else
+                        break
+                    end
+                    ::continue::
+                end
+
+                ---@type JSLspChoice | nil
+                local chosen = nil
+                ---@type string | nil
+                local chosen_path = nil
+                for _, entry in ipairs(most_specific) do
+                    if chosen == nil or entry.choice.priority > chosen.priority then
+                        chosen = entry.choice
+                        chosen_path = entry.path
+                    end
+                end
+
+                assert(chosen, "chosen must be defined")
+                assert(chosen_path, "chosen_path must be defined")
+
+                return chosen_path, chosen.lsp
+            end
+
+            local capabilities = vim.lsp.protocol.make_client_capabilities()
+            capabilities.workspace.didChangeWatchedFiles.dynamicRegistration = true
+
             local opts = {
                 clangd = {
                     filetypes = { "c", "cpp", "objc", "objcpp", "cuda" }
@@ -23,10 +127,12 @@ return {
                 ruff = {},
                 gopls = {},
                 texlab = {},
-                marksman = {},
+                marksman = {
+                    root_markers = { ".marksman.toml", ".git" },
+                },
                 nushell = {},
                 ast_grep = {},
-                pyright = {},
+                ty = {},
                 ltex_plus = {
                     on_attach = function(client, bufnr)
                         require("ltex-utils").on_attach(bufnr)
@@ -40,15 +146,40 @@ return {
                         }
                     }
                 },
-                ["nu-lint"] = {
-                    cmd = { "nu-lint", "--lsp" },
-                    filetypes = { "nu" },
-                    root_markers = { '.git' }
-                },
+                -- NOTE: removed because too flaky
+                -- ["nu-lint"] = {
+                --     cmd = { "nu-lint", "--lsp" },
+                --     filetypes = { "nu" },
+                --     root_markers = { '.git' }
+                -- },
                 please = {},
+                sqls = {
+                    ---@return vim.lsp.rpc.Client
+                    cmd = function(dispatchers, config)
+                        local cmd = { "sqls" }
+
+                        if config.root_dir then
+                            local local_config = vim.fs.joinpath(config.root_dir, ".sqls.yml")
+                            if not vim.uv.fs_stat(local_config) then
+                                local_config = vim.fs.joinpath(config.root_dir, ".sqls.yaml")
+                                if not vim.uv.fs_stat(local_config) then
+                                    local_config = ""
+                                end
+                            end
+
+                            if local_config ~= "" then
+                                vim.list_extend(cmd, { "-config", local_config })
+                            end
+                        end
+
+                        return vim.lsp.rpc.start(cmd, dispatchers)
+                    end,
+                    filetypes = { "sql" },
+                    root_markers = { ".sqls.yml", ".sqls.yaml" }
+                },
 
                 rust_analyzer = {},
-                ocamllsp = {},
+                -- ocamllsp = {},
                 julials = {},
                 nixd = {
                     cmd = { "nixd" },
@@ -79,59 +210,19 @@ return {
                 },
                 denols = {
                     root_dir = function(bufnr, on_dir)
-                        local path = vim.api.nvim_buf_get_name(bufnr)
-                        local denopath = lspconfig.util.root_pattern("deno.json")(path)
-                        local nodepath = lspconfig.util.root_pattern("package.json")(path)
-                        if not denopath then
-                            return
+                        local dir, lsp = resolve_js_root(bufnr)
+                        if lsp == js_lsp.deno then
+                            on_dir(dir)
                         end
-                        if not nodepath then
-                            on_dir(denopath)
-                            return
-                        end
-                        local denoparts = vim.split(denopath, "/", { trimempty = true })
-                        local nodeparts = vim.split(nodepath, "/", { trimempty = true })
-
-                        -- if both deno.json and node.json are both present in closest ancestor, enable denols
-                        if #denoparts == #nodeparts then
-                            on_dir(nodepath)
-                            return
-                        end
-                        -- if deno.json is closest ancestor, enable denols
-                        if #denoparts > #nodeparts then
-                            on_dir(nodepath)
-                            return
-                        end
-                        -- if package.json is closest ancestor, don't enable denols
                     end,
                     single_file_support = false,
                 },
                 vtsls = {
                     root_dir = function(bufnr, on_dir)
-                        local path = vim.api.nvim_buf_get_name(bufnr)
-                        local denopath = lspconfig.util.root_pattern("deno.json")(path)
-                        local nodepath = lspconfig.util.root_pattern("package.json")(path)
-                        if not nodepath then
-                            return
+                        local dir, lsp = resolve_js_root(bufnr)
+                        if lsp == js_lsp.vtsls then
+                            on_dir(dir)
                         end
-                        if not denopath then
-                            on_dir(nodepath)
-                            return
-                        end
-                        local denoparts = vim.split(denopath, "/", { trimempty = true })
-                        local nodeparts = vim.split(nodepath, "/", { trimempty = true })
-
-                        -- if both deno.json and node.json are both present in closest ancestor, enable vtsls
-                        if #denoparts == #nodeparts then
-                            on_dir(nodepath)
-                            return
-                        end
-                        -- if deno.json is closest ancestor, don't enable vtsls
-                        if #denoparts > #nodeparts then
-                            return
-                        end
-                        -- if package.json is closest ancestor, enable vtsls
-                        on_dir(nodepath)
                     end,
                     single_file_support = false,
                     settings = {
@@ -182,6 +273,10 @@ return {
                             validate = { enable = true },
                         }
                     }
+                },
+
+                hls = {
+                    filetypes = { "haskell", "lhaskell", "cabal" },
                 }
             }
 
@@ -189,8 +284,8 @@ return {
             local blink = require("blink.cmp")
             for server, config in pairs(opts) do
                 config.capabilities = blink.get_lsp_capabilities(config.capabilities)
-                vim.lsp.enable(server)
                 vim.lsp.config(server, config)
+                vim.lsp.enable(server)
             end
 
             -- setup lsp keymapping
@@ -249,37 +344,37 @@ return {
                 update_in_insert = false
             })
 
-            vim.api.nvim_create_autocmd("LspDetach", {
-                callback = function(args)
-                    local client_id = args.data.client_id
-                    local client = vim.lsp.get_client_by_id(client_id)
-                    if not client then
-                        return
-                    end
+            vim.api.nvim_create_autocmd({ "BufDelete", "BufWipeout" }, {
+                callback = function()
+                    vim.schedule(function()
+                        for _, client in ipairs(vim.lsp.get_clients()) do
+                            local has_live_buffer = false
 
-                    -- Check if any other buffers are still using this client
-                    local active_buffers = vim.lsp.get_buffers_by_client_id(client_id)
-                    if #active_buffers <= 1 then
-                        vim.lsp.stop_client(client_id)
-                        print("All buffers using LSP closed, stopping: " .. client.name)
-                    end
+                            for bufnr in pairs(client.attached_buffers) do
+                                if vim.api.nvim_buf_is_valid(bufnr) then
+                                    has_live_buffer = true
+                                    break
+                                end
+                            end
+
+                            if not has_live_buffer then
+                                client:stop()
+                            end
+                        end
+                    end)
                 end,
             })
         end
     },
     {
         "ray-x/go.nvim",
-        version = "v0.11",
-        ft = { "go", "gomod" },
         dependencies = {
             "neovim/nvim-lspconfig",
-            "nvim-treesitter/nvim-treesitter",
             "ray-x/guihua.lua"
         },
         config = function()
             require("go").setup()
-
-            local format_sync_grp = vim.api.nvim_create_augroup("goimports", {})
+            local format_sync_grp = vim.api.nvim_create_augroup("GoFormat", {})
             vim.api.nvim_create_autocmd("BufWritePre", {
                 pattern = "*.go",
                 callback = function()
@@ -289,10 +384,11 @@ return {
             })
         end,
         event = { "CmdlineEnter" },
+        ft = { "go", "gomod" },
         build = ':lua require("go.install").update_all_sync()'
     },
     {
-        'dmmulroy/ts-error-translator.nvim',
+        "dmmulroy/ts-error-translator.nvim",
         opts = {
             auto_attach = true,
             servers = {
@@ -308,6 +404,7 @@ return {
     },
     {
         "jhofscheier/ltex-utils.nvim",
+        event = "VeryLazy",
         dependencies = {
             "neovim/nvim-lspconfig",
             "nvim-telescope/telescope.nvim",

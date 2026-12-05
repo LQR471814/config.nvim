@@ -7,7 +7,7 @@ local latex_snippet = require("lqr471814.lib").latex_snippet
 local mathzone = require("lqr471814.lib.mathzone")
 
 local function s(opts, body)
-    opts.outside_latex = true
+    opts.in_tex_and_outside_mathzone = true
     return latex_snippet(opts, body)
 end
 
@@ -39,7 +39,7 @@ return {
     )),
 
     -- \begin \end
-    s({ trig = "\\b", snippetType = "autosnippet", all_zones_tex = true }, fmta(
+    s({ trig = "\\b", snippetType = "autosnippet", in_tex = true }, fmta(
         [[
         \begin{<>}
           <>
@@ -168,11 +168,18 @@ return {
         "\\section{<>}",
         { i(1) }
     )),
-    s({ trig = "~!@", snippetType = "autosnippet" }, fmta(
+    s({ trig = "example" }, fmta(
         [[
             \stdbox{
-              \subsection{<>}
-              \vspace{1mm}
+              \textbf{Example}
+              <>
+            }
+        ]],
+        { i(1) })),
+    s({ trig = "\\stdbox", snippetType = "autosnippet" }, fmta(
+        [[
+            \stdbox{
+              \textbf{<>}
               <>
             }
         ]],
@@ -181,16 +188,6 @@ return {
     s({ trig = "!@", snippetType = "autosnippet" }, fmta(
         "\\subsection{<>}",
         { i(1) }
-    )),
-    s({ trig = "~!#", snippetType = "autosnippet" }, fmta(
-        [[
-            \stdbox{
-              \subsubsection{<>}
-              \vspace{1mm}
-              <>
-            }
-        ]],
-        { i(1), i(2) }
     )),
     s({ trig = "!#", snippetType = "autosnippet" }, fmta(
         "\\subsubsection{<>}",
@@ -202,6 +199,9 @@ return {
 
     -- emphasis
     s({ trig = "*E", wordTrig = false, snippetType = "autosnippet" }, fmta("\\emph{<>}", { i(1) })),
+
+    -- code
+    s({ trig = "*C", wordTrig = false, snippetType = "autosnippet" }, fmta("\\verb|<>|", { i(1) })),
 
     -- bold
     s({ trig = "*B", wordTrig = false, snippetType = "autosnippet" }, fmta("\\textbf{<>}", { i(1) })),
@@ -218,7 +218,7 @@ return {
         trig = "%",
         wordTrig = false,
         snippetType = "autosnippet",
-        all_zones_tex = true
+        in_tex = true
     }, t("\\%")),
 
     -- todos

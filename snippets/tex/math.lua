@@ -3,26 +3,17 @@ local t = ls.text_node
 local i = ls.insert_node
 local f = ls.function_node
 local fmta = require("luasnip.extras.fmt").fmta
-local s = require("lqr471814.lib").latex_snippet
+local latex_snippet = require("lqr471814.lib").latex_snippet
+
+local function s(opts, body)
+    opts.in_mathzone = true
+    return latex_snippet(opts, body)
+end
 
 return {
     -- set notation {}
     s({ trig = "\\{", wordTrig = false, snippetType = "autosnippet" }, fmta(
         "\\{<>\\}",
-        { i(1) }
-    )),
-
-    -- {, [, (
-    s({ trig = "{", wordTrig = false, snippetType = "autosnippet" }, fmta(
-        "{<>}",
-        { i(1) }
-    )),
-    s({ trig = "[", wordTrig = false, snippetType = "autosnippet" }, fmta(
-        "[<>]",
-        { i(1) }
-    )),
-    s({ trig = "(", wordTrig = false, snippetType = "autosnippet" }, fmta(
-        "(<>)",
         { i(1) }
     )),
 
@@ -140,7 +131,7 @@ return {
 
     -- vector component form
     s({ trig = "<>", snippetType = "autosnippet" }, fmta(
-        "\\langle <> \\rangle",
+        "\\langle{<>}\\rangle",
         { i(1) }
     )),
 
@@ -158,8 +149,14 @@ return {
     -- sqrt
     s({ trig = "sqrt", snippetType = "autosnippet" }, fmta("\\sqrt{<>}", { i(1) })),
 
+    -- math single bold
+    s({ trig = "*b", wordTrig = false, snippetType = "autosnippet" }, fmta("\\mathbf{<>}", { i(1) })),
+
     -- math double bold
     s({ trig = "*B", wordTrig = false, snippetType = "autosnippet" }, fmta("\\mathbb{<>}", { i(1) })),
+
+    -- math cursive
+    s({ trig = "*C", wordTrig = false, snippetType = "autosnippet" }, fmta("\\mathcal{<>}", { i(1) })),
 
     -- del
     s({ trig = "del" }, t("\\nabla")),

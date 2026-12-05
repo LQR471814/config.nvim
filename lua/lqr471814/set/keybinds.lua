@@ -1,4 +1,5 @@
 local keymap = require("lqr471814.lib.keymap")
+local util = require("lqr471814.lib.util")
 
 vim.g.mapleader = " "
 
@@ -8,8 +9,7 @@ keymap.map("v", "gy", "\"+y", "Copy visual selection text to system clipboard.")
 keymap.map("n", "gyy", "\"+Y", "Copy current line to system clipboard.")
 keymap.map("n", "gp", [["+p]], "Paste from system clipboard after cursor.")
 keymap.map("n", "gP", [["+P]], "Paste from system clipboard before cursor.")
-keymap.map("x", "gp", [["_d"+p]], "Paste from system clipboard after cursor.")
-keymap.map("x", "gP", [["_d"+P]], "Paste from system clipboard before cursor.")
+keymap.map("x", "gp", [["_d"+P]], "Paste from system clipboard after cursor.")
 
 keymap.map("n", "gyp", function()
     local dir = vim.fn.expand("%:p")
@@ -64,48 +64,50 @@ end, "Open lazygit (git).")
 
 --- filesystem
 
-default_fs_exclusion = { -- fs entries that should always be excluded
-    ".git",
-    ".venv",
-    "node_modules",
-    ".treesitter",
-    '*.fls',
-    '*.aux',
-    '*.fdb_latexmk',
-    '*.synctex.gz',
-    '*.pdf_tex',
-    '*.dvi',
-    '*.ps',
-    '*.bbl',
-    '*.bcf',
-    '*.blg',
-    '*.out',
-    '*.run.xml',
-    '*.xdv',
-    '*.vimtex',
-    '*.db',
-    '_Archived',
-}
-
-keymap.map("n", "<leader>n", function()
-    Snacks.picker.explorer()
-end)
-keymap.map("n", "<leader>pr", function()
-    Snacks.picker.smart({
-        filter = { cwd = true }
-    })
-end, "Smart-pick by frequency.")
+-- keymap.map("n", "<leader>n", function()
+--     Snacks.picker.explorer()
+-- end)
 keymap.map("n", "<leader>pf", function()
     Snacks.picker.files({
-        hidden = true,
-        ignored = false, -- Snacks handles excludes via the 'exclude' table or native 'fd' logic
-        exclude = default_fs_exclusion,
+        filter = { cwd = true }
     })
+    -- Snacks.picker.smart({
+    --     filter = { cwd = true }
+    -- })
 end, "Fuzzy-find files by filename.")
+
+keymap.map("n", "<leader>pr", function()
+    -- directory of the file currently being edited
+    local current_dir = vim.fn.expand("%:p:h")
+    Snacks.picker.files({
+        filter = { cwd = true },
+        confirm = function(picker, item)
+            picker:close()
+            if not item then
+                return
+            end
+            -- absolute path of the picked file
+            local target = item.file
+            if not target:match("^/") then
+                target = vim.fs.joinpath(picker:cwd(), target)
+            end
+            target = vim.fn.fnamemodify(target, ":p")
+            -- compute path of target relative to the current file's directory,
+            -- using ".." for ancestor directories
+            local rel = util.relpath(
+                vim.fn.fnamemodify(current_dir, ":p"),
+                target
+            )
+            -- insert the relative path under the cursor
+            vim.api.nvim_put({ rel }, "c", true, true)
+        end,
+    })
+end, "Insert relative path to a picked file under the cursor.")
+
 keymap.map("n", "<leader>ps", function()
     Snacks.picker.grep({
         hidden = true,
-        exclude = default_fs_exclusion,
+        ignored = false, -- Snacks handles excludes via the 'exclude' table or native 'fd' logic
     })
 end, "Find files via text content.")
 
@@ -187,9 +189,9 @@ keymap.map("n", "gqq", "gww", "Wrap lines.")
 keymap.map("v", "gq", "gw", "Wrap visual selection.")
 
 -- tabs
-keymap.map("n", "<leader>tn", "<cmd>tabnew<cr>", "New tab.")
-keymap.map("n", "<leader>tq", "<cmd>tabclose<cr>", "Close tab.")
-keymap.map("n", "<leader>to", "<cmd>tabonly<cr>", "Close all other tabs.")
+-- keymap.map("n", "<leader>tn", "<cmd>tabnew<cr>", "New tab.")
+-- keymap.map("n", "<leader>tq", "<cmd>tabclose<cr>", "Close tab.")
+-- keymap.map("n", "<leader>to", "<cmd>tabonly<cr>", "Close all other tabs.")
 
 -- to go to a specific tab use {N}gt
 -- to go to a next tab use gt

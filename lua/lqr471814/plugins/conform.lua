@@ -1,7 +1,7 @@
 return {
     -- improve formatters
     {
-        'stevearc/conform.nvim',
+        "stevearc/conform.nvim",
         event = { "BufWritePre" },
         cmd = { "ConformInfo" },
         keys = {
@@ -35,25 +35,36 @@ return {
                         args = { "--stdin" },
                         stdin = true,
                     },
+                    topiary_nu = {
+                        command = "topiary-nushell",
+                        args = { "format", "-l", "nu" },
+                        stdin = true,
+                    },
+                    tex_fmt = {
+                        command = "tex-fmt",
+                        args = { "-l", "73", "--stdin" },
+                        stdin = true
+                    }
                 },
                 formatters_by_ft = {
                     typescript = jsopts,
                     typescriptreact = jsopts,
                     javascript = jsopts,
                     tex = {
-                        "latexindent",
-                        lsp_format = "fallback"
+                        "tex_fmt",
+                        lsp_format = "never"
                     },
-                    nushell = { "nufmt", stop_after_first = true, lsp_format = "fallback" },
+                    nu = { "topiary_nu" },
                     ["*"] = { "trim_whitespace" },
                 },
-                format_on_save = function(bufnr)
+                format_after_save = function(bufnr)
                     local ft = vim.bo[bufnr].filetype
                     if ft == "go" then
                         return nil
                     end
                     return {
-                        lsp_format = "prefer",
+                        stop_after_first = true,
+                        lsp_format = "fallback",
                         timeout_ms = 500,
                     }
                 end

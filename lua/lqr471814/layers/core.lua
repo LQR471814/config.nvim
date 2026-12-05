@@ -3,7 +3,7 @@ return {
 	-- theme
 	require("lqr471814.plugins.theme"),
 	-- guess indentation config of a file
-	require('lqr471814.plugins.guess-indent'),
+	require("lqr471814.plugins.guess-indent"),
 	-- fancy undos
 	require("lqr471814.plugins.undotree"),
 	-- modern matchparen replacement
@@ -13,7 +13,7 @@ return {
 	-- manipulate brackets
 	require("lqr471814.plugins.surround"),
 	-- auto close brackets
-	require("lqr471814.plugins.autoclose"),
+	require("lqr471814.plugins.autopairs"),
 	-- multi-cursors
 	require("lqr471814.plugins.multicursors"),
 	-- file explorer
@@ -34,6 +34,14 @@ return {
 	require("lqr471814.plugins.devicons"),
 	-- qf list
 	require("lqr471814.plugins.quicker"),
+	-- hot reloading of files
+	require("lqr471814.plugins.hotreload"),
+	-- terminal
+	require("lqr471814.plugins.toggleterm"),
+	-- indent markers
+	require("lqr471814.plugins.indent-blankline"),
+	-- snipe
+	require("lqr471814.plugins.snipe"),
 	-- rename html tags
 	{ "tronikelis/ts-autotag.nvim" },
 	-- pcre syntax
