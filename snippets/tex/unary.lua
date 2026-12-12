@@ -12,8 +12,8 @@ local mapping = {
     t = "therefore",
     u = "underset",
     e = "exists",
-    ["c"] = "cdot",
-    ["o"] = "circ",
+    c = "cdot",
+    o = "circ",
 }
 local result = {}
 

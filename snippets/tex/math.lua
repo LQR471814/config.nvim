@@ -222,4 +222,7 @@ return {
     -- floor / ceil
     s({ trig = "floor" }, fmta("\\left\\lfloor<>\\right\\rfloor", { i(1) })),
     s({ trig = "ceil" }, fmta("\\left\\lceil<>\\right\\rceil", { i(1) })),
+
+    -- ;p
+    s({ trig = ";p" }, fmta("\\partial{<>}", { i(1) })),
 }
