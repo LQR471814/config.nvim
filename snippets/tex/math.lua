@@ -224,5 +224,13 @@ return {
     s({ trig = "ceil" }, fmta("\\left\\lceil<>\\right\\rceil", { i(1) })),
 
     -- ;p
-    s({ trig = ";p" }, fmta("\\partial{<>}", { i(1) })),
+    s(
+        {
+            trig = ";p",
+            snippetType = "autosnippet",
+            wordTrig = false
+        },
+        fmta("\\partial{<>}", { i(1) }
+        )
+    ),
 }
