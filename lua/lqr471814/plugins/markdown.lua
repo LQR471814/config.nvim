@@ -159,7 +159,9 @@ local plugins = {
 		dependencies = {
 			'nvim-treesitter/nvim-treesitter',
 		},
-		opts = {}
+		opts = {
+			hide_on_insert = false,
+		}
 	}
 }
 
