@@ -64,17 +64,30 @@ end, "Open lazygit (git).")
 
 --- filesystem
 
--- keymap.map("n", "<leader>n", function()
---     Snacks.picker.explorer()
--- end)
 keymap.map("n", "<leader>pf", function()
     Snacks.picker.files({
         filter = { cwd = true }
     })
-    -- Snacks.picker.smart({
-    --     filter = { cwd = true }
-    -- })
 end, "Fuzzy-find files by filename.")
+
+keymap.map("n", "<leader>pd", function()
+    Snacks.picker.pick({
+        finder = "proc",
+        cmd = "fd",
+        args = { "--type", "d", "--exclude", ".git" },
+        title = "Select directory",
+        actions = {
+            confirm = function(picker, item)
+                picker:close()
+                require("oil").open(item.text)
+            end,
+        },
+        transform = function(item)
+            item.file = item.text
+            item.dir = true
+        end,
+    })
+end, "Fuzzy-find directories by name.")
 
 keymap.map("n", "<leader>pr", function()
     -- directory of the file currently being edited
@@ -88,6 +101,9 @@ keymap.map("n", "<leader>pr", function()
             end
             -- absolute path of the picked file
             local target = item.file
+            if not target then
+                return
+            end
             if not target:match("^/") then
                 target = vim.fs.joinpath(picker:cwd(), target)
             end
