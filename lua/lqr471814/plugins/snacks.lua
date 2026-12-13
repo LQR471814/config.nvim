@@ -56,7 +56,7 @@ return {
 							hidden = true,
 							ignored = false,
 							exclude = excluded_files_for_search
-						}
+						},
 					}
 				},
 			})
