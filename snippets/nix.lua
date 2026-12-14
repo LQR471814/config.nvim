@@ -67,8 +67,8 @@ return {
               }:
               {
                 devShells.default = <>;
-              }
-            }
+              };
+            };
         }
 	]], { i(1) })),
 	s({ trig = "shell" }, fmta([[
@@ -140,8 +140,8 @@ return {
               }:
               {
                 packages.default = <>;
-              }
-            }
+              };
+            };
         }
 	]], {
 		i(1, ""),
