@@ -257,6 +257,7 @@ return {
                         }
                     }
                 },
+                bashls = {},
                 lua_ls = {
                     settings = {
                         Lua = {
