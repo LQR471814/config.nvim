@@ -1,4 +1,5 @@
 local keymap = require("lqr471814.lib.keymap")
+local mathzone = require("lqr471814.lib.mathzone")
 local wrap = require("lqr471814.lib.wrap")
 
 ---@param line string
@@ -10,47 +11,46 @@ local function line_startswith_bullet(line)
 		or string.match(line, "^%s*%d+%)") ~= nil
 end
 
-local function bullets_mapping()
-	keymap.overwrite_buffer_map("n", "<leader>rl", "<Plug>(bullets-renumber)", "Renumber bullets.")
+local function bullets_mapping(buf)
+	local function map(mode, lhs, rhs, desc, expr)
+		vim.keymap.set(mode, lhs, rhs, { buffer = buf, silent = true, desc = desc, expr = expr })
+	end
 
-	keymap.opts.expr = true
-	keymap.overwrite_buffer_map("i", "<cr>", function()
-		-- we set blink as a dependency to bullets so this works
-		local blink = require("blink.cmp")
-		local accepted = blink.accept()
-		if accepted then
+	map("n", "<leader>rl", "<Plug>(bullets-renumber)", "Renumber bullets.")
+	map("i", "<cr>", function()
+		if require("blink.cmp").accept() then
 			return ""
 		end
 		return "<Plug>(bullets-newline-cr)"
-	end)
-	keymap.opts.expr = false
+	end, "Accept completion or insert bullet.", true)
 
-	keymap.overwrite_buffer_map("n", "o", function()
+	map("n", "o", function()
 		vim.cmd("InsertNewBulletO")
 	end)
-	keymap.overwrite_buffer_map("n", "2o", function()
+	map("n", "2o", function()
 		vim.cmd("InsertNewBulletO")
 		vim.cmd("InsertNewBulletO")
 	end)
-	keymap.overwrite_buffer_map("n", "<leader>d", "<Plug>(bullets-toggle-checkbox)", "Toggle checkbox.")
+	map("n", "<leader>d", "<Plug>(bullets-toggle-checkbox)", "Toggle checkbox.")
 
-	-- we let the action fn return string actions
-	keymap.opts.expr = true
-	keymap.overwrite_buffer_map("i", "<Tab>", function()
-		local line = vim.api.nvim_get_current_line()
-		if line_startswith_bullet(line) then
+	map("i", "<Tab>", function()
+		if mathzone.in_mathzone() then
+			return "<Cmd>lua require('luasnip').jump(1)<CR>"
+		end
+		if line_startswith_bullet(vim.api.nvim_get_current_line()) then
 			return "<C-o><Plug>(bullets-demote)"
 		end
 		return "<Plug>(Tabout)"
-	end, "De-indent bullet.")
-	keymap.overwrite_buffer_map("i", "<S-Tab>", function()
-		local line = vim.api.nvim_get_current_line()
-		if line_startswith_bullet(line) ~= nil then
+	end, "Jump snippet or de-indent bullet.", true)
+	map("i", "<S-Tab>", function()
+		if mathzone.in_mathzone() then
+			return "<Cmd>lua require('luasnip').jump(-1)<CR>"
+		end
+		if line_startswith_bullet(vim.api.nvim_get_current_line()) then
 			return "<C-o><Plug>(bullets-promote)"
 		end
 		return "<Plug>(TaboutBack)"
-	end, "Indent bullet.")
-	keymap.opts.expr = false
+	end, "Jump snippet backward or indent bullet.", true)
 end
 
 local plugins = {
@@ -93,7 +93,13 @@ local plugins = {
 				outline_levels = { "num", "std-" },
 				mappings = false,
 			})
-			bullets_mapping()
+			vim.api.nvim_create_autocmd("FileType", {
+				group = vim.api.nvim_create_augroup("MarkdownBulletsMappings", { clear = true }),
+				pattern = "markdown",
+				callback = function(ev)
+					bullets_mapping(ev.buf)
+				end,
+			})
 		end
 	},
 	{
@@ -165,7 +171,4 @@ local plugins = {
 	}
 }
 
-return {
-	plugins = plugins,
-	bullets_mapping = bullets_mapping
-}
+return { plugins = plugins }

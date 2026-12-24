@@ -1,6 +1,4 @@
 local util = require("lqr471814.lib.util")
-local keymap = require("lqr471814.lib.keymap")
-local markdown = require("lqr471814.plugins.markdown")
 
 --- @param envnames table
 local function in_latex_env(envnames)
@@ -16,37 +14,35 @@ local function in_latex_env(envnames)
 	return false
 end
 
-local function in_mathzone()
-	if vim.bo.filetype == "tex" then
+local function detect_mathzone(ft)
+	if ft == "tex" then
 		return vim.fn["vimtex#syntax#in_mathzone"]() == 1
 	end
 
-	local res = false
-	local captures = vim.treesitter.get_captures_at_cursor(0)
-	local i = 1
-	while i <= #captures do
-		if captures[i] == "markup.math" then
-			res = true
-			break
+	for _, capture in ipairs(vim.treesitter.get_captures_at_cursor(0)) do
+		if capture == "markup.math" then
+			return true
 		end
-		i = i + 1
 	end
-	print(res)
+	return false
+end
 
-	-- disable bullets.nvim in mathzone
-	if res and vim.bo.filetype == "markdown" then
-		local ls = require("luasnip")
-		keymap.overwrite_buffer_map("i", "<Tab>", function()
-			ls.jump(1)
-		end)
-		keymap.overwrite_buffer_map("i", "<S-Tab>", function()
-			ls.jump(-1)
-		end)
-	else
-		markdown.bullets_mapping()
+-- Completion and expansion share one result until the cursor or buffer changes.
+local last = {}
+local function in_mathzone()
+	local ft = vim.bo.filetype
+	if ft ~= "markdown" and ft ~= "tex" then
+		return false
 	end
 
-	return res
+	local buf = vim.api.nvim_get_current_buf()
+	local tick = vim.api.nvim_buf_get_changedtick(buf)
+	local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+	if last.buf ~= buf or last.tick ~= tick or last.row ~= row or last.col ~= col or last.ft ~= ft then
+		last.result = detect_mathzone(ft)
+		last.buf, last.tick, last.row, last.col, last.ft = buf, tick, row, col, ft
+	end
+	return last.result
 end
 
 local function in_tex_and_outside_mathzone()
@@ -67,15 +63,11 @@ return {
 			return in_latex_env(envs)
 		end)
 	end,
-	-- this caching mechanism is here so that mathzone checking does not need
-	-- to performed for every snippet that needs to be enabled on a mathzone
-	-- (since this function will be called for every snippet that is only
-	-- enabled in a mathzone)
-	in_mathzone = util.cache(20, in_mathzone),
-	outside_mathzone = util.cache(20, function ()
+	in_mathzone = in_mathzone,
+	outside_mathzone = function()
 		return not in_mathzone()
-	end),
-	in_tex_and_inside_mathzone = util.cache(20, in_tex_and_inside_mathzone),
-	in_tex_and_outside_mathzone = util.cache(20, in_tex_and_outside_mathzone),
-	in_tex = util.cache(20, in_tex),
+	end,
+	in_tex_and_inside_mathzone = in_tex_and_inside_mathzone,
+	in_tex_and_outside_mathzone = in_tex_and_outside_mathzone,
+	in_tex = in_tex,
 }
