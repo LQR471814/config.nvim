@@ -9,5 +9,5 @@ return {
 			silent = false,
 			lookup_parents = false,
 		})
-	end
+	end,
 }

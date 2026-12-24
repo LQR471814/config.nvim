@@ -7,9 +7,9 @@ return {
 		require("bufferline").setup({
 			options = {
 				pick = {
-					alphabet = "123456789abcdefghijklmopqrstuvwxyz"
-				}
-			}
+					alphabet = "123456789abcdefghijklmopqrstuvwxyz",
+				},
+			},
 		})
-	end
+	end,
 }

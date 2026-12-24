@@ -12,17 +12,17 @@ local function line_startswith_bullet(line)
 end
 
 local function bullets_mapping(buf)
-	local function map(mode, lhs, rhs, desc, expr)
-		vim.keymap.set(mode, lhs, rhs, { buffer = buf, silent = true, desc = desc, expr = expr })
+	local function map(mode, lhs, rhs, options)
+		keymap.overwrite_buffer_map(mode, lhs, rhs, options, buf)
 	end
 
-	map("n", "<leader>rl", "<Plug>(bullets-renumber)", "Renumber bullets.")
+	map("n", "<leader>rl", "<Plug>(bullets-renumber)", { desc = "Renumber bullets." })
 	map("i", "<cr>", function()
 		if require("blink.cmp").accept() then
 			return ""
 		end
 		return "<Plug>(bullets-newline-cr)"
-	end, "Accept completion or insert bullet.", true)
+	end, { desc = "Accept completion or insert bullet.", expr = true })
 
 	map("n", "o", function()
 		vim.cmd("InsertNewBulletO")
@@ -31,7 +31,7 @@ local function bullets_mapping(buf)
 		vim.cmd("InsertNewBulletO")
 		vim.cmd("InsertNewBulletO")
 	end)
-	map("n", "<leader>d", "<Plug>(bullets-toggle-checkbox)", "Toggle checkbox.")
+	map("n", "<leader>d", "<Plug>(bullets-toggle-checkbox)", { desc = "Toggle checkbox." })
 
 	map("i", "<Tab>", function()
 		if mathzone.in_mathzone() then
@@ -41,7 +41,7 @@ local function bullets_mapping(buf)
 			return "<C-o><Plug>(bullets-demote)"
 		end
 		return "<Plug>(Tabout)"
-	end, "Jump snippet or de-indent bullet.", true)
+	end, { desc = "Jump snippet or de-indent bullet.", expr = true })
 	map("i", "<S-Tab>", function()
 		if mathzone.in_mathzone() then
 			return "<Cmd>lua require('luasnip').jump(-1)<CR>"
@@ -50,7 +50,7 @@ local function bullets_mapping(buf)
 			return "<C-o><Plug>(bullets-promote)"
 		end
 		return "<Plug>(TaboutBack)"
-	end, "Jump snippet backward or indent bullet.", true)
+	end, { desc = "Jump snippet backward or indent bullet.", expr = true })
 end
 
 local plugins = {
@@ -79,12 +79,12 @@ local plugins = {
 					wrap.set(wrapStatus)
 				end
 			end)
-		end
+		end,
 	},
 	{
 		"kaymmm/bullets.nvim",
 		dependencies = {
-			"saghen/blink.cmp"
+			"saghen/blink.cmp",
 		},
 		commit = "cfc5c6038d6edcb93509ea7d96d9c8fe3dad5438",
 		ft = "markdown",
@@ -100,30 +100,30 @@ local plugins = {
 					bullets_mapping(ev.buf)
 				end,
 			})
-		end
+		end,
 	},
 	{
 		"MeanderingProgrammer/render-markdown.nvim",
 		dependencies = {
 			"echasnovski/mini.icons",
-			"nvim-tree/nvim-web-devicons"
+			"nvim-tree/nvim-web-devicons",
 		},
 		ft = "markdown",
 		config = function()
 			require("render-markdown").setup(
-			---@module 'render-markdown'
-			---@type render.md.UserConfig
+				---@module 'render-markdown'
+				---@type render.md.UserConfig
 				{
 					completions = {
 						blink = {
-							enabled = true
+							enabled = true,
 						},
 					},
 					render_modes = true,
 
 					win_options = {
 						conceallevel = { default = vim.o.conceallevel, rendered = 3 },
-						concealcursor = { default = vim.o.concealcursor, rendered = '' },
+						concealcursor = { default = vim.o.concealcursor, rendered = "" },
 					},
 					anti_conceal = {
 						enabled = true,
@@ -151,24 +151,24 @@ local plugins = {
 					},
 				}
 			)
-		end
+		end,
 	},
 	-- lazy loading already done, no need to add
 	{
 		"jannis-baum/vivify.vim",
 		config = function()
 			vim.g.vivify_instant_refresh = 0
-		end
+		end,
 	},
 	{
 		"ApexGP/mdmath.nvim",
 		dependencies = {
-			'nvim-treesitter/nvim-treesitter',
+			"nvim-treesitter/nvim-treesitter",
 		},
 		opts = {
 			hide_on_insert = false,
-		}
-	}
+		},
+	},
 }
 
 return { plugins = plugins }

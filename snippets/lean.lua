@@ -5,8 +5,14 @@ local fmta = require("luasnip.extras.fmt").fmta
 local rep = require("luasnip.extras").rep
 
 return {
-    s({ trig = "namespace", snippetType = "autosnippet" }, fmta([[
+	s(
+		{ trig = "namespace", snippetType = "autosnippet" },
+		fmta(
+			[[
         namespace <>
         end <>
-    ]], { i(1), rep(1), })),
+    ]],
+			{ i(1), rep(1) }
+		)
+	),
 }

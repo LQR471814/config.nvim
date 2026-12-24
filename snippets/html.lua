@@ -4,7 +4,10 @@ local i = ls.insert_node
 local fmt = require("luasnip.extras.fmt").fmt
 
 return {
-	s({ trig = "document" }, fmt([[
+	s(
+		{ trig = "document" },
+		fmt(
+			[[
 		<!doctype html>
 		<html lang="en">
 		<head>
@@ -17,8 +20,11 @@ return {
 		  {}
 		</body>
 		</html>
-    ]], {
-		i(1, ""),
-		i(2, "")
-	})),
+    ]],
+			{
+				i(1, ""),
+				i(2, ""),
+			}
+		)
+	),
 }

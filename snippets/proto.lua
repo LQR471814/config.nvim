@@ -5,8 +5,10 @@ local fmta = require("luasnip.extras.fmt").fmta
 local rep = require("luasnip.extras").rep
 
 return {
-    s("reqres", fmta(
-        [[
+	s(
+		"reqres",
+		fmta(
+			[[
         // <>
         message <>Request {
           <>
@@ -15,20 +17,21 @@ return {
           <>
         }
         ]],
-        {
-            i(1),
-            rep(1),
-            i(2),
-            rep(1),
-            i(3)
-        }
-    )),
-    s("rpc", fmta(
-        "rpc <>(<>Request) returns (<>Response);",
-        {
-            i(1),
-            rep(1),
-            rep(1),
-        }
-    )),
+			{
+				i(1),
+				rep(1),
+				i(2),
+				rep(1),
+				i(3),
+			}
+		)
+	),
+	s(
+		"rpc",
+		fmta("rpc <>(<>Request) returns (<>Response);", {
+			i(1),
+			rep(1),
+			rep(1),
+		})
+	),
 }

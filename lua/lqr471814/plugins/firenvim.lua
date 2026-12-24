@@ -6,13 +6,13 @@ return {
 			globalSettings = { alt = "all" },
 			localSettings = {
 				[".*"] = {
-					cmdline  = "neovim",
-					content  = "text",
+					cmdline = "neovim",
+					content = "text",
 					priority = 0,
 					selector = "textarea",
-					takeover = "never"
-				}
-			}
+					takeover = "never",
+				},
+			},
 		}
-	end
+	end,
 }

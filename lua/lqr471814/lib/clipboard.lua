@@ -8,10 +8,10 @@ end
 ---@param mime string
 local function mime_to_image_ext(mime)
 	local formats = {
-		{ mime = "image/png",  ext = "png" },
+		{ mime = "image/png", ext = "png" },
 		{ mime = "image/jpeg", ext = "jpg" },
 		{ mime = "image/webp", ext = "webp" },
-		{ mime = "image/gif",  ext = "gif" },
+		{ mime = "image/gif", ext = "gif" },
 	}
 	local format
 	for _, candidate in ipairs(formats) do
@@ -86,11 +86,8 @@ local function save_clipboard_image_asset(pwd)
 	local stem = new_image_asset_name()
 	local target = get_noncolliding_path(asset_dir, stem, format.ext)
 
-	local cmd = string.format(
-		"wl-paste --type %s | save -f %s",
-		vim.fn.shellescape(format.mime),
-		vim.fn.shellescape(target)
-	)
+	local cmd =
+		string.format("wl-paste --type %s | save -f %s", vim.fn.shellescape(format.mime), vim.fn.shellescape(target))
 
 	vim.fn.system(cmd)
 
@@ -141,7 +138,7 @@ local function paste_image_tex()
 		string.format("\t\\includegraphics[width=\\textwidth]{%s}", asset_path),
 		"\t\\caption{}",
 		"\t\\label{}",
-		"\\end{figure}"
+		"\\end{figure}",
 	}
 	paste_text(image, "l")
 end

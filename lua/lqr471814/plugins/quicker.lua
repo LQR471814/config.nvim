@@ -25,6 +25,6 @@ return {
 
 		keymap.map("n", "<leader>q", function()
 			require("quicker").toggle()
-		end, "Toggle quickfix")
-	end
+		end, { desc = "Toggle quickfix" })
+	end,
 }

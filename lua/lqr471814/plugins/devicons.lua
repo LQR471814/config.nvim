@@ -1,7 +1,7 @@
 return {
 	{
 		"echasnovski/mini.icons",
-		opts = {}
+		opts = {},
 	},
 	{
 		"nvim-tree/nvim-web-devicons",
@@ -15,5 +15,6 @@ return {
 					},
 				},
 			})
-		end
-	} }
+		end,
+	},
+}

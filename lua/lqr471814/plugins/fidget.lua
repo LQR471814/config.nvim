@@ -4,9 +4,9 @@ return {
 	opts = {
 		progress = {
 			ignore = {
-				"ltex_plus"
-			}
-		}
+				"ltex_plus",
+			},
+		},
 	},
-	config = true
+	config = true,
 }

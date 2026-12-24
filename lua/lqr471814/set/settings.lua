@@ -28,16 +28,16 @@ vim.opt.autoread = true
 
 -- clipboard
 vim.g.clipboard = {
-    name = "wl-clipboard",
-    copy = {
-        ["+"] = { "wl-copy", "--type", "text/plain;charset=utf-8" },
-        ["*"] = { "wl-copy", "--primary", "--type", "text/plain;charset=utf-8" },
-    },
-    paste = {
-        ["+"] = { "wl-paste", "--no-newline" },
-        ["*"] = { "wl-paste", "--primary", "--no-newline" },
-    },
-    cache_enabled = 0,
+	name = "wl-clipboard",
+	copy = {
+		["+"] = { "wl-copy", "--type", "text/plain;charset=utf-8" },
+		["*"] = { "wl-copy", "--primary", "--type", "text/plain;charset=utf-8" },
+	},
+	paste = {
+		["+"] = { "wl-paste", "--no-newline" },
+		["*"] = { "wl-paste", "--primary", "--no-newline" },
+	},
+	cache_enabled = 0,
 }
 
 -- vimtex
@@ -47,8 +47,8 @@ vim.opt.conceallevel = 0
 vim.opt.title = true
 vim.g.tex_conceal = "abdmg"
 vim.g.vimtex_compiler_latexmk = {
-    -- options = { "-file-line-error", "-interaction=nonstopmode" },
-    out_dir = "",
+	-- options = { "-file-line-error", "-interaction=nonstopmode" },
+	out_dir = "",
 }
 vim.g.vimtex_doc_enabled = false
 vim.g.vimtex_imaps_enabled = false

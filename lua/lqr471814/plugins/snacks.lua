@@ -27,7 +27,7 @@ return {
 		}
 
 		require("snacks").setup(
-		---@type snacks.Config
+			---@type snacks.Config
 			{
 				notifier = {},
 				image = {
@@ -55,11 +55,12 @@ return {
 						files = {
 							hidden = true,
 							ignored = false,
-							exclude = excluded_files_for_search
+							exclude = excluded_files_for_search,
 						},
-					}
+					},
 				},
-			})
+			}
+		)
 		vim.api.nvim_create_autocmd("FileType", {
 			pattern = { "markdown", "tex" },
 			callback = function(ev)
@@ -72,5 +73,5 @@ return {
 				end
 			end,
 		})
-	end
+	end,
 }

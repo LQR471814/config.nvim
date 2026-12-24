@@ -8,8 +8,6 @@ return {
 	require("lqr471814.plugins.markdown").plugins,
 	-- latex support
 	require("lqr471814.plugins.latex"),
-	-- treesitter walker
-	-- require("lqr471814.plugins.tree-climber"),
 	-- git merge tool
 	require("lqr471814.plugins.diffview"),
 	-- browser integration

@@ -4,7 +4,7 @@ return {
 		dependencies = {
 			"echasnovski/mini.icons",
 			"nvim-tree/nvim-web-devicons",
-			"folke/snacks.nvim"
+			"folke/snacks.nvim",
 		},
 		config = function()
 			require("oil").setup({
@@ -19,8 +19,8 @@ return {
 					show_hidden = true,
 					is_always_hidden = function(name, bufnr)
 						return name:match("_md_ltex%.json$")
-					end
-				}
+					end,
+				},
 			})
 
 			-- automatically delete buffer when corresponding file on filesystem is deleted
@@ -61,6 +61,6 @@ return {
 					end
 				end,
 			})
-		end
-	}
+		end,
+	},
 }

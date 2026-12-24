@@ -4,7 +4,10 @@ local i = ls.insert_node
 local fmta = require("luasnip.extras.fmt").fmta
 
 return {
-	s({ trig = "cuda-flake-shell" }, fmta([[
+	s(
+		{ trig = "cuda-flake-shell" },
+		fmta(
+			[[
 		{
 		  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 		  outputs =
@@ -44,8 +47,14 @@ return {
 				};
 			};
 		}
-	]], {})),
-	s({ trig = "flake-shell" }, fmta([[
+	]],
+			{}
+		)
+	),
+	s(
+		{ trig = "flake-shell" },
+		fmta(
+			[[
         {
           inputs = {
             flake-parts.url = "github:hercules-ci/flake-parts";
@@ -70,8 +79,14 @@ return {
               };
             };
         }
-	]], { i(1) })),
-	s({ trig = "shell" }, fmta([[
+	]],
+			{ i(1) }
+		)
+	),
+	s(
+		{ trig = "shell" },
+		fmta(
+			[[
 		{
 		  pkgs ? import <<nixpkgs>> { },
 		}:
@@ -87,12 +102,18 @@ return {
 		    <>
 		  '';
 		}
-    ]], {
-		i(1, ""),
-		i(2, ""),
-		i(3, ""),
-	})),
-	s({ trig = "derivation" }, fmta([[
+    ]],
+			{
+				i(1, ""),
+				i(2, ""),
+				i(3, ""),
+			}
+		)
+	),
+	s(
+		{ trig = "derivation" },
+		fmta(
+			[[
 		{
 		  stdenv,
 		}:
@@ -109,16 +130,22 @@ return {
 		  buildPhase = ''<>'';
 		  installPhase = ''<>'';
 		}
-    ]], {
-		i(1, ""),
-		i(2, ""),
-		i(3, ""),
-		i(4, ""),
-		i(5, ""),
-		i(6, ""),
-		i(7, ""),
-	})),
-	s({ trig = "flake-pkg" }, fmta([[
+    ]],
+			{
+				i(1, ""),
+				i(2, ""),
+				i(3, ""),
+				i(4, ""),
+				i(5, ""),
+				i(6, ""),
+				i(7, ""),
+			}
+		)
+	),
+	s(
+		{ trig = "flake-pkg" },
+		fmta(
+			[[
         {
           inputs = {
             flake-parts.url = "github:hercules-ci/flake-parts";
@@ -143,7 +170,10 @@ return {
               };
             };
         }
-	]], {
-		i(1, ""),
-	})),
+	]],
+			{
+				i(1, ""),
+			}
+		)
+	),
 }

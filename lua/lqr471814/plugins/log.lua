@@ -6,7 +6,7 @@ return {
 				auto_enable = true, -- Auto-enable for configured filetypes
 				filetypes = { "log", "ansi" }, -- Filetypes to auto-enable
 			})
-		end
+		end,
 	},
 	{
 		"fei6409/log-highlight.nvim",

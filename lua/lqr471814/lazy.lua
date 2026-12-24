@@ -2,36 +2,36 @@
 
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 if not vim.loop.fs_stat(lazypath) then
-    vim.fn.system({
-        "git",
-        "clone",
-        "--filter=blob:none",
-        "https://github.com/folke/lazy.nvim.git",
-        "--branch=stable", -- latest stable release
-        lazypath,
-    })
+	vim.fn.system({
+		"git",
+		"clone",
+		"--filter=blob:none",
+		"https://github.com/folke/lazy.nvim.git",
+		"--branch=stable", -- latest stable release
+		lazypath,
+	})
 end
 vim.opt.rtp:prepend(lazypath)
 
 ---@param config { minimal: boolean }
 local function init(config)
-    local lazy = require("lazy")
+	local lazy = require("lazy")
 
-    local modules
-    if not config.minimal then
-        modules = {
-            require("lqr471814.layers.core"),
-            require("lqr471814.layers.core-ext-deps"),
-            require("lqr471814.layers.extras"),
-        }
-    else
-        modules = {
-            require("lqr471814.layers.core"),
-            require("lqr471814.layers.core-ext-deps"),
-        }
-    end
+	local modules
+	if not config.minimal then
+		modules = {
+			require("lqr471814.layers.core"),
+			require("lqr471814.layers.core-ext-deps"),
+			require("lqr471814.layers.extras"),
+		}
+	else
+		modules = {
+			require("lqr471814.layers.core"),
+			require("lqr471814.layers.core-ext-deps"),
+		}
+	end
 
-    lazy.setup(modules)
+	lazy.setup(modules)
 end
 
 return init

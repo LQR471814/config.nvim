@@ -19,5 +19,5 @@ return {
 				"-shell-escape",
 			},
 		}
-	end
+	end,
 }

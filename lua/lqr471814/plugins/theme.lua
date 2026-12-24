@@ -3,7 +3,7 @@ return {
 		"sho-87/kanagawa-paper.nvim",
 		config = function()
 			vim.cmd("colorscheme kanagawa-paper")
-		end
+		end,
 	},
-	{ "EdenEast/nightfox.nvim" }
+	{ "EdenEast/nightfox.nvim" },
 }

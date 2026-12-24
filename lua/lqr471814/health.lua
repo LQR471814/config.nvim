@@ -11,5 +11,5 @@ return {
 	check = function()
 		has_executable("wl-paste")
 		has_executable("wl-copy")
-	end
+	end,
 }

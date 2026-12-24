@@ -3,12 +3,7 @@ local clipboard = require("lqr471814.lib.clipboard")
 
 --- @param buf integer
 local function setup(buf)
-	keymap.overwrite_buffer_map(
-		{ "n" },
-		"gp",
-		clipboard.paste_image_tex,
-		"Paste from clipboard."
-	)
+	keymap.overwrite_buffer_map({ "n" }, "gp", clipboard.paste_image_tex, { desc = "Paste from clipboard." })
 end
 
 vim.api.nvim_create_autocmd("BufReadPost", {

@@ -6,231 +6,201 @@ local fmta = require("luasnip.extras.fmt").fmta
 local latex_snippet = require("lqr471814.lib").latex_snippet
 
 local function s(opts, body)
-    opts.in_mathzone = true
-    return latex_snippet(opts, body)
+	opts.in_mathzone = true
+	return latex_snippet(opts, body)
 end
 
 return {
-    -- set notation {}
-    s({ trig = "\\{", wordTrig = false, snippetType = "autosnippet" }, fmta(
-        "\\{<>\\}",
-        { i(1) }
-    )),
+	-- set notation {}
+	s({ trig = "\\{", wordTrig = false, snippetType = "autosnippet" }, fmta("\\{<>\\}", { i(1) })),
 
-    -- integrals
-    s({ trig = "dint", snippetType = "autosnippet" }, fmta(
-        "\\int_{<>}^{<>}",
-        { i(1), i(2) }
-    )),
+	-- integrals
+	s({ trig = "dint", snippetType = "autosnippet" }, fmta("\\int_{<>}^{<>}", { i(1), i(2) })),
 
-    -- subscript
-    s({ trig = "([a-zA-Z])(%d)", regTrig = true, wordTrig = false, snippetType = "autosnippet" }, fmta(
-        "<>_<>",
-        { f(function(_, snip) return snip.captures[1] end), f(function(_, snip) return snip.captures[2] end) }
-    )),
-    s({ trig = "([a-zA-Z]+)_", regTrig = true, wordTrig = false, snippetType = "autosnippet" }, fmta(
-        "<>_{<>}",
-        { f(function(_, snip) return snip.captures[1] end), i(1) }
-    )),
+	-- subscript
+	s(
+		{ trig = "([a-zA-Z])(%d)", regTrig = true, wordTrig = false, snippetType = "autosnippet" },
+		fmta("<>_<>", {
+			f(function(_, snip)
+				return snip.captures[1]
+			end),
+			f(function(_, snip)
+				return snip.captures[2]
+			end),
+		})
+	),
+	s(
+		{ trig = "([a-zA-Z]+)_", regTrig = true, wordTrig = false, snippetType = "autosnippet" },
+		fmta("<>_{<>}", { f(function(_, snip)
+			return snip.captures[1]
+		end), i(1) })
+	),
 
-    -- superscript
-    s({ trig = "^", wordTrig = false, snippetType = "autosnippet" }, fmta(
-        "^{<>}",
-        { i(1) }
-    )),
+	-- superscript
+	s({ trig = "^", wordTrig = false, snippetType = "autosnippet" }, fmta("^{<>}", { i(1) })),
 
-    -- fraction
-    s({ trig = "//", snippetType = "autosnippet" }, fmta(
-        "\\frac{<>}{<>}",
-        { i(1), i(2) }
-    )),
-    s({
-        trig = "",
-        trigEngine = function(_, _2)
-            return function(line_to_cursor, _)
-                local len = string.len(line_to_cursor)
+	-- fraction
+	s({ trig = "//", snippetType = "autosnippet" }, fmta("\\frac{<>}{<>}", { i(1), i(2) })),
+	s(
+		{
+			trig = "",
+			trigEngine = function(_, _2)
+				return function(line_to_cursor, _)
+					local len = string.len(line_to_cursor)
 
-                if string.sub(line_to_cursor, len, len) ~= "/" then
-                    return nil
-                end
+					if string.sub(line_to_cursor, len, len) ~= "/" then
+						return nil
+					end
 
-                local opened_parens = 0
-                local idx = len - 1
-                while idx >= 1 do
-                    local c = string.sub(line_to_cursor, idx, idx)
+					local opened_parens = 0
+					local idx = len - 1
+					while idx >= 1 do
+						local c = string.sub(line_to_cursor, idx, idx)
 
-                    -- ensure that fraction numerators don't end up consuming
-                    -- the inline math delimiter or equal signs
-                    if c == "$" then
-                        if idx == 1 then
-                            break
-                        end
+						-- ensure that fraction numerators don't end up consuming
+						-- the inline math delimiter or equal signs
+						if c == "$" then
+							if idx == 1 then
+								break
+							end
 
-                        local before = string.sub(line_to_cursor, idx - 1, idx - 1)
-                        -- don't break if $ is escaped
-                        if before ~= "\\" then
-                            break
-                        end
-                    end
+							local before = string.sub(line_to_cursor, idx - 1, idx - 1)
+							-- don't break if $ is escaped
+							if before ~= "\\" then
+								break
+							end
+						end
 
-                    -- stop at equal sign
-                    if c == "=" then
-                        break
-                    end
+						-- stop at equal sign
+						if c == "=" then
+							break
+						end
 
-                    -- ensure stopping at whitespace doesn't break any parenthesis
-                    if c == " " and opened_parens == 0 then
-                        break
-                    end
+						-- ensure stopping at whitespace doesn't break any parenthesis
+						if c == " " and opened_parens == 0 then
+							break
+						end
 
-                    if c == "}" or c == ")" or c == "]" then
-                        opened_parens = opened_parens + 1
-                    elseif c == "{" or c == "(" or c == "[" then
-                        opened_parens = opened_parens - 1
-                    end
+						if c == "}" or c == ")" or c == "]" then
+							opened_parens = opened_parens + 1
+						elseif c == "{" or c == "(" or c == "[" then
+							opened_parens = opened_parens - 1
+						end
 
-                    if opened_parens < 0 then
-                        break
-                    end
+						if opened_parens < 0 then
+							break
+						end
 
-                    idx = idx - 1
-                end
+						idx = idx - 1
+					end
 
-                if idx == len - 1 then
-                    return nil
-                end
+					if idx == len - 1 then
+						return nil
+					end
 
-                return string.sub(line_to_cursor, idx + 1, len), {
-                    string.sub(line_to_cursor, idx + 1, len - 1),
-                }
-            end
-        end,
-        snippetType = "autosnippet"
-    }, fmta(
-        "\\frac{<>}{<>}",
-        { f(function(_, snip) return snip.captures[1] end), i(1) }
-    )),
+					return string.sub(line_to_cursor, idx + 1, len),
+						{
+							string.sub(line_to_cursor, idx + 1, len - 1),
+						}
+				end
+			end,
+			snippetType = "autosnippet",
+		},
+		fmta("\\frac{<>}{<>}", { f(function(_, snip)
+			return snip.captures[1]
+		end), i(1) })
+	),
 
-    -- text
-    s({ trig = "tno", snippetType = "autosnippet" }, fmta(
-        "\\text{<>}",
-        { i(1) }
-    )),
+	-- text
+	s({ trig = "tno", snippetType = "autosnippet" }, fmta("\\text{<>}", { i(1) })),
 
-    -- texttt
-    s({ trig = "tmo", snippetType = "autosnippet" }, fmta(
-        "\\texttt{<>}",
-        { i(1) }
-    )),
+	-- texttt
+	s({ trig = "tmo", snippetType = "autosnippet" }, fmta("\\texttt{<>}", { i(1) })),
 
-    -- vector variable
-    s({ trig = "([a-zA-Z0-9])>", regTrig = true, wordTrig = false, snippetType = "autosnippet" }, fmta(
-        "\\vec{<>}<>",
-        { f(function(_, snip) return snip.captures[1] end), i(1) }
-    )),
+	-- vector variable
+	s(
+		{ trig = "([a-zA-Z0-9])>", regTrig = true, wordTrig = false, snippetType = "autosnippet" },
+		fmta("\\vec{<>}<>", { f(function(_, snip)
+			return snip.captures[1]
+		end), i(1) })
+	),
 
-    -- vector component form
-    s({ trig = "<>", snippetType = "autosnippet" }, fmta(
-        "\\langle{<>}\\rangle",
-        { i(1) }
-    )),
+	-- vector component form
+	s({ trig = "<>", snippetType = "autosnippet" }, fmta("\\langle{<>}\\rangle", { i(1) })),
 
-    -- units
-    s({ trig = "([0-9]+)deg", regTrig = true, wordTrig = false, snippetType = "autosnippet" }, fmta(
-        "<>^{\\circ}",
-        { f(function(_, snip) return snip.captures[1] end) }
-    )),
-    s({ trig = "unit" }, fmta("\\; \\text{<>", { i(1) })),
-    s({ trig = "sec" }, t("\\; \\text{s}")),
-    s({ trig = "meters" }, t("\\; \\text{m}")),
-    s({ trig = "velocity" }, t("\\; \\text{m/s}")),
-    s({ trig = "acceleration" }, t("\\; \\text{m/s}^2")),
+	-- units
+	s(
+		{ trig = "([0-9]+)deg", regTrig = true, wordTrig = false, snippetType = "autosnippet" },
+		fmta("<>^{\\circ}", { f(function(_, snip)
+			return snip.captures[1]
+		end) })
+	),
+	s({ trig = "unit" }, fmta("\\; \\text{<>", { i(1) })),
+	s({ trig = "sec" }, t("\\; \\text{s}")),
+	s({ trig = "meters" }, t("\\; \\text{m}")),
+	s({ trig = "velocity" }, t("\\; \\text{m/s}")),
+	s({ trig = "acceleration" }, t("\\; \\text{m/s}^2")),
 
-    -- sqrt
-    s({ trig = "sqrt", snippetType = "autosnippet" }, fmta("\\sqrt{<>}", { i(1) })),
+	-- sqrt
+	s({ trig = "sqrt", snippetType = "autosnippet" }, fmta("\\sqrt{<>}", { i(1) })),
 
-    -- math single bold
-    s({ trig = "*b", wordTrig = false, snippetType = "autosnippet" }, fmta("\\mathbf{<>}", { i(1) })),
+	-- math single bold
+	s({ trig = "*b", wordTrig = false, snippetType = "autosnippet" }, fmta("\\mathbf{<>}", { i(1) })),
 
-    -- math double bold
-    s({ trig = "*B", wordTrig = false, snippetType = "autosnippet" }, fmta("\\mathbb{<>}", { i(1) })),
+	-- math double bold
+	s({ trig = "*B", wordTrig = false, snippetType = "autosnippet" }, fmta("\\mathbb{<>}", { i(1) })),
 
-    -- math cursive
-    s({ trig = "*C", wordTrig = false, snippetType = "autosnippet" }, fmta("\\mathcal{<>}", { i(1) })),
+	-- math cursive
+	s({ trig = "*C", wordTrig = false, snippetType = "autosnippet" }, fmta("\\mathcal{<>}", { i(1) })),
 
-    -- del
-    s({ trig = "del" }, t("\\nabla")),
+	-- del
+	s({ trig = "del" }, t("\\nabla")),
 
-    -- triple equals
-    s({ trig = "&==", snippetType = "autosnippet" }, t("\\equiv")),
+	-- triple equals
+	s({ trig = "&==", snippetType = "autosnippet" }, t("\\equiv")),
 
-    -- &=
-    s({ trig = "==", snippetType = "autosnippet" }, t("&=")),
+	-- &=
+	s({ trig = "==", snippetType = "autosnippet" }, t("&=")),
 
-    -- overline
-    s(
-        { trig = ";_", snippetType = "autosnippet" },
-        fmta("\\overline{<>}", { i(1) })
-    ),
-    -- <->
-    s(
-        { trig = "<->", snippetType = "autosnippet" },
-        t("\\leftrightarrow")
-    ),
-    -- ->
-    s(
-        { trig = "->", snippetType = "autosnippet" },
-        t("\\to")
-    ),
+	-- overline
+	s({ trig = ";_", snippetType = "autosnippet" }, fmta("\\overline{<>}", { i(1) })),
+	-- <->
+	s({ trig = "<->", snippetType = "autosnippet" }, t("\\leftrightarrow")),
+	-- ->
+	s({ trig = "->", snippetType = "autosnippet" }, t("\\to")),
 
-    -- dots
-    s(
-        { trig = "...", snippetType = "autosnippet", wordTrig = false },
-        t("\\dots")
-    ),
+	-- dots
+	s({ trig = "...", snippetType = "autosnippet", wordTrig = false }, t("\\dots")),
 
-    -- binom
-    s(
-        { trig = "binom", snippetType = "autosnippet", wordTrig = false },
-        fmta("\\binom{<>}{<>}", { i(1), i(2) })
-    ),
+	-- binom
+	s({ trig = "binom", snippetType = "autosnippet", wordTrig = false }, fmta("\\binom{<>}{<>}", { i(1), i(2) })),
 
-    -- mod congruence
-    s(
-        { trig = "modcong" },
-        fmta("\\ (\\text{mod}\\ <>)", { i(1) })
-    ),
+	-- mod congruence
+	s({ trig = "modcong" }, fmta("\\ (\\text{mod}\\ <>)", { i(1) })),
 
-    -- mod
-    s(
-        { trig = "mod" },
-        t("\\textbf{~mod~} ")
-    ),
+	-- mod
+	s({ trig = "mod" }, t("\\textbf{~mod~} ")),
 
-    -- laplace
-    s({ trig = "laplace" }, fmta("\\mathcal{L}<>\\left\\{<>\\right\\}", { i(1), i(2) })),
+	-- laplace
+	s({ trig = "laplace" }, fmta("\\mathcal{L}<>\\left\\{<>\\right\\}", { i(1), i(2) })),
 
-    -- scaled parenthesis
-    s({ trig = "paren" }, fmta("\\left(<>\\right)", { i(1) })),
+	-- scaled parenthesis
+	s({ trig = "paren" }, fmta("\\left(<>\\right)", { i(1) })),
 
-    -- scaled square brackets
-    s({ trig = "square" }, fmta("\\left[<>\\right]", { i(1) })),
+	-- scaled square brackets
+	s({ trig = "square" }, fmta("\\left[<>\\right]", { i(1) })),
 
-    -- scaled curly brackets
-    s({ trig = "curly" }, fmta("\\left\\{<>\\right\\}", { i(1) })),
+	-- scaled curly brackets
+	s({ trig = "curly" }, fmta("\\left\\{<>\\right\\}", { i(1) })),
 
-    -- floor / ceil
-    s({ trig = "floor" }, fmta("\\left\\lfloor<>\\right\\rfloor", { i(1) })),
-    s({ trig = "ceil" }, fmta("\\left\\lceil<>\\right\\rceil", { i(1) })),
+	-- floor / ceil
+	s({ trig = "floor" }, fmta("\\left\\lfloor<>\\right\\rfloor", { i(1) })),
+	s({ trig = "ceil" }, fmta("\\left\\lceil<>\\right\\rceil", { i(1) })),
 
-    -- ;p
-    s(
-        {
-            trig = ";p",
-            snippetType = "autosnippet",
-            wordTrig = false
-        },
-        fmta("\\partial{<>}", { i(1) }
-        )
-    ),
+	-- ;p
+	s({
+		trig = ";p",
+		snippetType = "autosnippet",
+		wordTrig = false,
+	}, fmta("\\partial{<>}", { i(1) })),
 }

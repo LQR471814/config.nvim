@@ -1,54 +1,49 @@
-local Keymap = {
-	--- @class vim.keymap.set.Opts
-	opts = {
-		-- prevents keymap from being overriden
-		noremap = true,
-		-- suppresses command text and info messages
-		silent = true,
-		-- throw error if already assigned
-		unique = true,
-		-- map key for current buffer only
-		buffer = false,
-		-- set keymap description
-		desc = "",
-	}
-}
+local Keymap = {}
 
--- try to map a keymap globally, throw an error if already mapped
-function Keymap.map(mode, key, action, desc)
-	Keymap.opts.unique = true
-	Keymap.opts.buffer = false
-	Keymap.opts.desc = desc
-	vim.keymap.set(mode, key, action, Keymap.opts)
+local function make_opts(options, unique, buffer)
+	local opts = { silent = true }
+	if options then
+		for name, value in pairs(options) do
+			opts[name] = value
+		end
+	end
+	if buffer == true then
+		buffer = opts.buffer or true
+	end
+	opts.buffer = buffer
+	opts.unique = unique
+	return opts
 end
 
--- try to map a key to the specific buffer, throw error if already mapped
-function Keymap.buffer_map(mode, key, action, desc, buffer_no)
-	Keymap.opts.unique = true
-	Keymap.opts.buffer = buffer_no or true
-	Keymap.opts.desc = desc
-	vim.keymap.set(mode, key, action, Keymap.opts)
+-- Map globally, throwing an error if already mapped.
+---@param options? vim.keymap.set.Opts
+function Keymap.map(mode, key, action, options)
+	vim.keymap.set(mode, key, action, make_opts(options, true, false))
 end
 
--- map a keymap globally, potentially overwriting existing maps
-function Keymap.overwrite_map(mode, key, action, desc)
-	Keymap.opts.unique = false
-	Keymap.opts.buffer = false
-	Keymap.opts.desc = desc
-	vim.keymap.set(mode, key, action, Keymap.opts)
+-- Map in a buffer, throwing an error if already mapped.
+---@param options? vim.keymap.set.Opts
+function Keymap.buffer_map(mode, key, action, options, buffer_no)
+	vim.keymap.set(mode, key, action, make_opts(options, true, buffer_no or true))
 end
 
--- map a keymap for the buffer, potentially overwriting existing maps
-function Keymap.overwrite_buffer_map(mode, key, action, desc, buffer_no)
-	Keymap.opts.unique = false
-	Keymap.opts.buffer = buffer_no or true
-	Keymap.opts.desc = desc
-	vim.keymap.set(mode, key, action, Keymap.opts)
+-- Map globally, allowing overwrites.
+---@param options? vim.keymap.set.Opts
+function Keymap.overwrite_map(mode, key, action, options)
+	vim.keymap.set(mode, key, action, make_opts(options, false, false))
+end
+
+-- Map in a buffer, allowing overwrites.
+---@param options? vim.keymap.set.Opts
+function Keymap.overwrite_buffer_map(mode, key, action, options, buffer_no)
+	vim.keymap.set(mode, key, action, make_opts(options, false, buffer_no or true))
 end
 
 -- remove a keymap globally
 function Keymap.unmap(modes, key)
-	local ok, _ = pcall(function() vim.keymap.del(modes, key) end)
+	local ok, _ = pcall(function()
+		vim.keymap.del(modes, key)
+	end)
 	return ok
 end
 
@@ -56,7 +51,7 @@ end
 function Keymap.buffer_unmap(modes, key, buffer_no)
 	local ok, _ = pcall(function()
 		vim.keymap.del(modes, key, {
-			buffer = buffer_no or true
+			buffer = buffer_no or true,
 		})
 	end)
 	return ok

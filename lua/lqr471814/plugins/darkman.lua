@@ -5,7 +5,7 @@ return {
 	opts = {
 		colorscheme = {
 			dark = "kanagawa-paper-ink",
-			light = "dayfox"
-		}
+			light = "dayfox",
+		},
 	},
 }

@@ -44,7 +44,7 @@ return {
 			},
 			auto_install = true,
 			highlight = true,
-			nohighlight = { "latex" }
+			nohighlight = { "latex" },
 		})
 	end,
 }

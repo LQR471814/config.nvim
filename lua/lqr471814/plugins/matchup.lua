@@ -7,6 +7,6 @@ return {
 	opts = {
 		treesitter = {
 			stopline = 1500,
-		}
-	}
+		},
+	},
 }
