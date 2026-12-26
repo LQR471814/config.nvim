@@ -26,29 +26,6 @@ return {
 			"*_md_ltex.json",
 		}
 
-		-- Make the grep picker use `rga` (ripgrep-all) instead of `rg`.
-		-- The grep source hardcodes `rg`, so wrap its finder and swap the
-		-- spawned command. `rga` is a drop-in wrapper that accepts the same
-		-- flags and output format.
-		local grep_source = require("snacks.picker.source.grep")
-		local proc_source = require("snacks.picker.source.proc")
-		local orig_grep = grep_source.grep
-		grep_source.grep = function(opts, ctx)
-			local orig_proc = proc_source.proc
-			proc_source.proc = function(proc_opts, proc_ctx)
-				if proc_opts.cmd == "rg" then
-					proc_opts.cmd = "rga"
-				end
-				return orig_proc(proc_opts, proc_ctx)
-			end
-			local ok, result = pcall(orig_grep, opts, ctx)
-			proc_source.proc = orig_proc
-			if not ok then
-				error(result)
-			end
-			return result
-		end
-
 		require("snacks").setup(
 			---@type snacks.Config
 			{
